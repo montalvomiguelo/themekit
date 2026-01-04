@@ -59,6 +59,8 @@ type fileNotify struct {
 }
 
 func (fileNote *fileNotify) notify(*cmdutil.Ctx, string) {
+	ts := time.Now().Format("15:04:05.000")
+	colors.ColorStdOut.Printf("%s --- [DEBUG] Touching file at: %s ---\n", ts, fileNote.path)
 	os.Create(fileNote.path)
 	os.Chtimes(fileNote.path, time.Now(), time.Now())
 }

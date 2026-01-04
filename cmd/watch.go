@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -85,8 +86,15 @@ func watch(ctx *cmdutil.Ctx, events chan file.Event, sig chan os.Signal, notifie
 				return cmdutil.ErrReload
 			}
 			ctx.Log.Printf("[%s] processing %s", colors.Green(ctx.Env.Name), colors.Blue(event.Path))
+			tStart := time.Now()
+			ctx.Log.Printf("%s --- [DEBUG] Starting upload for %s ---", tStart.Format("15:04:05.000"), event.Path)
+			ctx.Log.Printf("--- [DEBUG] Safety Checksum: '%s' ---", event.LastKnownChecksum)
 			perform(ctx, event.Path, event.Op, event.LastKnownChecksum)
+			tEnd := time.Now()
+			duration := tEnd.Sub(tStart)
+			ctx.Log.Printf("%s --- [DEBUG] Upload finished. Took %v. Checking notify... ---", tEnd.Format("15:04:05.000"), duration)
 			if event.Op != file.Skip {
+				ctx.Log.Printf("%s --- [DEBUG] Triggering notification to: %s ---", time.Now().Format("15:04:05.000"), ctx.Env.Notify)
 				notifier.notify(ctx, event.Path)
 			}
 		case <-sig:
